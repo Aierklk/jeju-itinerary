@@ -221,6 +221,50 @@
 
   nav.tabs a.active { background: #1d3557; border-color: #1d3557; color: #fff; font-weight: 700; }
   nav.tabs a.active:hover { color: #fff; border-color: #1d3557; }
+
+  /* ---- 汇率：悬浮按钮与换算面板 ---- */
+  .fx-fab { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 58px; height: 58px; border-radius: 50%; border: none; background: #1d3557; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-shadow: 0 6px 18px rgba(29,53,87,.35); padding: 0; font-family: inherit; }
+  .fx-fab .ico { font-size: 20px; line-height: 1; }
+  .fx-fab .lbl { font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .5px; }
+  .fx-fab:hover { filter: brightness(1.12); }
+  .fx-fab:focus-visible { outline: 3px solid #9fb3d1; outline-offset: 2px; }
+  .fx-backdrop { position: fixed; inset: 0; background: rgba(47,42,38,.38); z-index: 60; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; }
+  .fx-backdrop.open { opacity: 1; visibility: visible; transition: opacity .22s ease; }
+  .fx-panel { position: fixed; z-index: 61; background: var(--bg); display: flex; flex-direction: column; visibility: hidden; transition: transform .26s ease, visibility 0s linear .26s; box-shadow: 0 -6px 24px rgba(80,60,40,.18); left: 0; right: 0; bottom: 0; max-height: 90vh; max-height: 90dvh; border-radius: 20px 20px 0 0; transform: translateY(102%); }
+  .fx-panel.open { visibility: visible; transform: none; transition: transform .26s ease; }
+  @media (min-width: 720px) {
+    .fx-panel { left: auto; top: 0; bottom: 0; right: 0; width: 400px; max-height: none; border-radius: 0; transform: translateX(102%); box-shadow: -6px 0 24px rgba(80,60,40,.18); }
+    .fx-panel.open { transform: none; }
+  }
+  .fx-head { flex: 0 0 auto; padding: 16px 18px 10px; border-bottom: 1px solid var(--line); position: relative; }
+  .fx-panel .fx-head h2 { margin: 0 44px 4px 0; font-size: 21px; }
+  .fx-rate { margin: 0; color: #5b514a; font-size: 13.5px; line-height: 1.5; }
+  .fx-rate .tag { display: inline-block; font-size: 11.5px; border-radius: 6px; padding: 0 6px; margin-left: 4px; background: #fff1e8; color: #a8502f; }
+  .fx-rate .tag.custom { background: #e8eef7; color: #1d3557; }
+  .fx-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: #5b514a; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .fx-close:hover { border-color: var(--accent); color: var(--accent); }
+  .fx-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .fx-field { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; }
+  .fx-field:focus-within { border-color: #1d3557; box-shadow: 0 0 0 3px rgba(29,53,87,.12); }
+  .fx-field .cur { font-size: 14px; font-weight: 700; color: #5b514a; white-space: nowrap; }
+  .fx-field input { border: none; outline: none; background: transparent; font-family: inherit; font-size: 30px; font-weight: 700; color: var(--ink); text-align: right; width: 100%; min-width: 0; padding: 4px 0; }
+  .fx-field .sym { font-size: 20px; color: var(--muted); }
+  .fx-mid { display: flex; justify-content: center; gap: 10px; margin: 10px 0; }
+  .fx-mid button, .fx-custom button { border: 1px solid var(--line); background: #fff; color: #5b514a; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .fx-mid button:hover, .fx-custom button:hover { border-color: var(--accent); color: var(--accent); }
+  .fx-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .fx-presets button { flex: 1 1 30%; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 7px 6px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .fx-presets button b { font-size: 14.5px; color: var(--ink); font-weight: 700; }
+  .fx-presets button span { font-size: 12.5px; color: #1d3557; }
+  .fx-presets button:hover { border-color: var(--accent); }
+  .fx-custom { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .fx-custom label { display: block; font-size: 13.5px; font-weight: 700; color: #5b514a; margin-bottom: 6px; }
+  .fx-custom .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: #5b514a; }
+  .fx-custom input { width: 110px; font-family: inherit; font-size: 17px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .fx-custom .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .fx-budget { margin-top: 14px; font-size: 13.5px; color: #5b514a; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; line-height: 1.6; }
+  body.fx-lock { overflow: hidden; }
+  @media print { .fx-fab, .fx-panel, .fx-backdrop { display: none; } }
 </style>
 </head>
 <body>
@@ -737,6 +781,223 @@
       }
     }
   }, { passive: true });
+})();
+</script>
+<button class="fx-fab" id="fx-fab" type="button" aria-haspopup="dialog" aria-controls="fx-panel" aria-expanded="false" aria-label="打开汇率换算"><span class="ico" aria-hidden="true">💱</span><span class="lbl">汇率</span></button>
+<div class="fx-backdrop" id="fx-backdrop"></div>
+<section class="fx-panel" id="fx-panel" role="dialog" aria-modal="true" aria-labelledby="fx-title" aria-hidden="true">
+  <div class="fx-head">
+    <h2 id="fx-title">汇率换算 · 韩元 ⇄ 人民币</h2>
+    <p class="fx-rate" id="fx-rate">正在获取汇率…</p>
+    <button class="fx-close" id="fx-close" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="fx-body">
+    <div class="fx-field"><span class="cur">🇰🇷 韩元</span><input id="fx-krw" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="韩元金额"><span class="sym">₩</span></div>
+    <div class="fx-mid"><button type="button" id="fx-swap">⇅ 交换</button><button type="button" id="fx-clear">清空</button></div>
+    <div class="fx-field"><span class="cur">🇨🇳 人民币</span><input id="fx-cny" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="人民币金额"><span class="sym">¥</span></div>
+    <div class="fx-presets" id="fx-presets" aria-label="常用韩元金额"></div>
+    <div class="fx-custom">
+      <label for="fx-custom">自定义汇率</label>
+      <div class="row"><span>1 CNY =</span><input id="fx-custom" type="text" inputmode="decimal" autocomplete="off" placeholder="自动"><span>KRW</span><button type="button" id="fx-custom-reset">恢复自动</button></div>
+      <p class="hint">刷卡、现金兑换的实际汇率和手续费可能不同，可按实际汇率填写。</p>
+    </div>
+    <div class="fx-budget" id="fx-budget"></div>
+  </div>
+</section>
+<script>
+(function () {
+  var FALLBACK = 197.36;
+  var API = 'https://open.er-api.com/v6/latest/CNY';
+  var CACHE_KEY = 'jeju-fx-rate-v1', CUSTOM_KEY = 'jeju-fx-custom-v1', LAST_KEY = 'jeju-fx-last-v1';
+  var PRESETS = [1000, 5000, 10000, 50000, 100000];
+  var fab = document.getElementById('fx-fab');
+  var panel = document.getElementById('fx-panel');
+  var backdrop = document.getElementById('fx-backdrop');
+  var closeBtn = document.getElementById('fx-close');
+  var krwIn = document.getElementById('fx-krw');
+  var cnyIn = document.getElementById('fx-cny');
+  var rateEl = document.getElementById('fx-rate');
+  var customIn = document.getElementById('fx-custom');
+  var presetsEl = document.getElementById('fx-presets');
+  var budgetEl = document.getElementById('fx-budget');
+  if (!fab || !panel) return;
+
+  var live = null;      // { rate, t, src }  t = 汇率更新时间 ms
+  var custom = null;    // 用户自定义 1 CNY = ? KRW
+  var status = 'idle';  // idle | loading | live | cached | fallback
+  var lastEdited = 'krw';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  function parseNum(s) {
+    s = String(s || '').replace(/[,，\s₩¥]/g, '');
+    if (!s || s === '.') return null;
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function fmt(n, maxDec) {
+    if (n == null || !isFinite(n)) return '';
+    return n.toLocaleString('en-US', { maximumFractionDigits: maxDec, minimumFractionDigits: 0 });
+  }
+  // 输入时加千分位，保留用户正在输入的小数部分，并尽量保持光标位置
+  function formatTyping(el) {
+    var raw = el.value, pos = el.selectionStart == null ? raw.length : el.selectionStart;
+    var digitsBefore = raw.slice(0, pos).replace(/[^0-9.]/g, '').length;
+    var clean = raw.replace(/[^0-9.]/g, '');
+    var parts = clean.split('.');
+    var intPart = parts[0].replace(/^0+(?=\d)/, '');
+    var out = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (parts.length > 1) out += '.' + parts.slice(1).join('').slice(0, 4);
+    el.value = out;
+    var i = 0, seen = 0;
+    while (i < out.length && seen < digitsBefore) { if (/[0-9.]/.test(out[i])) seen++; i++; }
+    try { el.setSelectionRange(i, i); } catch (e) {}
+  }
+
+  function rate() { return custom || (live ? live.rate : FALLBACK); }
+
+  function fmtTime(ms) {
+    try {
+      return new Date(ms).toLocaleString('zh-CN', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ' (韩国时间)';
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+
+  function renderRate() {
+    var r = rate();
+    var txt = '汇率 1 CNY = ' + fmt(r, 2) + ' KRW · 1,000 KRW ≈ ' + fmt(1000 / r, 2) + ' CNY';
+    var tag = '';
+    if (custom) tag = '<span class="tag custom">自定义汇率</span>';
+    else if (status === 'loading' && !live) txt += ' · 正在更新…';
+    if (!custom && live && status !== 'fallback') txt += '<br>更新于 ' + fmtTime(live.t) + (status === 'cached' ? '（缓存）' : '');
+    if (!custom && status === 'fallback') tag = '<span class="tag">离线参考汇率</span>';
+    rateEl.innerHTML = txt + tag;
+  }
+
+  function renderPresets() {
+    var r = rate();
+    presetsEl.innerHTML = '';
+    PRESETS.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<b>' + fmt(v, 0) + ' ₩</b><span>≈ ' + fmt(v / r, 2) + ' ¥</span>';
+      b.addEventListener('click', function () { setKrw(v); });
+      presetsEl.appendChild(b);
+    });
+  }
+
+  function renderBudget() {
+    var r = rate();
+    budgetEl.innerHTML = '行程预算合计 ¥1,305–¥2,075 ≈ <b>₩' + fmt(Math.round(1305 * r), 0) + '–₩' + fmt(Math.round(2075 * r), 0) + '</b>';
+  }
+
+  function renderAll() { renderRate(); renderPresets(); renderBudget(); }
+
+  function saveLast() {
+    lsSet(LAST_KEY, JSON.stringify({ side: lastEdited, krw: krwIn.value, cny: cnyIn.value }));
+  }
+  function setKrw(v) {
+    lastEdited = 'krw';
+    krwIn.value = fmt(v, 2);
+    cnyIn.value = fmt(v / rate(), 2);
+    saveLast();
+  }
+  function setCny(v) {
+    lastEdited = 'cny';
+    cnyIn.value = fmt(v, 2);
+    krwIn.value = fmt(v * rate(), v * rate() >= 100 ? 0 : 2);
+    saveLast();
+  }
+  function recalc() {
+    if (lastEdited === 'cny') {
+      var c = parseNum(cnyIn.value);
+      krwIn.value = c == null ? '' : fmt(c * rate(), c * rate() >= 100 ? 0 : 2);
+    } else {
+      var k = parseNum(krwIn.value);
+      cnyIn.value = k == null ? '' : fmt(k / rate(), 2);
+    }
+  }
+
+  krwIn.addEventListener('input', function () { formatTyping(krwIn); lastEdited = 'krw'; var k = parseNum(krwIn.value); cnyIn.value = k == null ? '' : fmt(k / rate(), 2); saveLast(); });
+  cnyIn.addEventListener('input', function () { formatTyping(cnyIn); lastEdited = 'cny'; var c = parseNum(cnyIn.value); krwIn.value = c == null ? '' : fmt(c * rate(), c * rate() >= 100 ? 0 : 2); saveLast(); });
+  [krwIn, cnyIn].forEach(function (el) { el.addEventListener('focus', function () { setTimeout(function () { try { el.select(); } catch (e) {} }, 0); }); });
+
+  document.getElementById('fx-swap').addEventListener('click', function () {
+    // 交换两个框里的数字，并按新位置的币种重新换算
+    if (lastEdited === 'cny') { var c = parseNum(cnyIn.value); if (c != null) setKrw(c); }
+    else { var k = parseNum(krwIn.value); if (k != null) setCny(k); }
+  });
+  document.getElementById('fx-clear').addEventListener('click', function () {
+    krwIn.value = ''; cnyIn.value = ''; lastEdited = 'krw'; lsSet(LAST_KEY, null); krwIn.focus({ preventScroll: true });
+  });
+
+  function applyCustom() {
+    var v = parseNum(customIn.value);
+    custom = (v && v > 0) ? v : null;
+    lsSet(CUSTOM_KEY, custom ? String(custom) : null);
+    renderAll(); recalc();
+  }
+  customIn.addEventListener('input', applyCustom);
+  document.getElementById('fx-custom-reset').addEventListener('click', function () { customIn.value = ''; applyCustom(); });
+
+  function loadCache() {
+    try {
+      var c = JSON.parse(lsGet(CACHE_KEY) || 'null');
+      if (c && typeof c.rate === 'number' && c.rate > 0) live = c;
+    } catch (e) {}
+  }
+  function fetchRate() {
+    status = 'loading'; renderRate();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    fetch(API, ctrl ? { signal: ctrl.signal } : undefined).then(function (res) {
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    }).then(function (d) {
+      clearTimeout(timer);
+      var r = d && d.rates && Number(d.rates.KRW);
+      if (!r || !isFinite(r)) throw new Error('no KRW');
+      live = { rate: r, t: (d.time_last_update_unix ? d.time_last_update_unix * 1000 : Date.now()), src: 'open.er-api.com' };
+      status = 'live';
+      lsSet(CACHE_KEY, JSON.stringify(live));
+      renderAll(); recalc();
+    }).catch(function () {
+      clearTimeout(timer);
+      status = live ? 'cached' : 'fallback';
+      renderAll(); recalc();
+    });
+  }
+
+  function isOpen() { return panel.classList.contains('open'); }
+  function openPanel() {
+    panel.classList.add('open'); backdrop.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false'); fab.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('fx-lock');
+    fetchRate();
+    setTimeout(function () { closeBtn.focus({ preventScroll: true }); }, 60);
+  }
+  function closePanel() {
+    if (!isOpen()) return;
+    panel.classList.remove('open'); backdrop.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true'); fab.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('fx-lock');
+    fab.focus({ preventScroll: true });
+  }
+  fab.addEventListener('click', function () { if (isOpen()) closePanel(); else openPanel(); });
+  closeBtn.addEventListener('click', closePanel);
+  backdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && isOpen()) closePanel(); });
+
+  // 初始状态
+  loadCache();
+  if (live) status = 'cached';
+  var cv = parseNum(lsGet(CUSTOM_KEY));
+  if (cv && cv > 0) { custom = cv; customIn.value = String(cv); }
+  try {
+    var last = JSON.parse(lsGet(LAST_KEY) || 'null');
+    if (last) { krwIn.value = last.krw || ''; cnyIn.value = last.cny || ''; lastEdited = last.side === 'cny' ? 'cny' : 'krw'; }
+  } catch (e) {}
+  renderAll(); recalc();
 })();
 </script>
 </body>
