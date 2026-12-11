@@ -170,10 +170,11 @@
   @media print { .kp-fab, .kp-panel, .kp-backdrop { display: none; } }
 
   /* ---- 地点链接与打车／导航弹窗 ---- */
-  .plink { color: #2f5277; text-decoration: underline dotted; text-decoration-color: #9fb3c8; text-underline-offset: 3px; cursor: pointer; border-radius: 3px; }
-  .plink:hover, .plink:focus-visible { color: var(--accent); text-decoration-color: var(--accent); }
+  .plink { color: #1d3557; font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--accent); padding: 0 1px 1px; cursor: pointer; border-radius: 3px 3px 0 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .15s ease; }
+  .plink:hover, .plink:focus-visible { color: #b8492c; background: rgba(224,122,95,.16); }
+  .plink:active { background: rgba(224,122,95,.28); }
   .plink:focus-visible { outline: 2px solid #f2b8a8; outline-offset: 2px; }
-  .place .n .plink { color: #c9634a; text-decoration-color: #e6b3a4; }
+  .chip .plink, td .plink, .rc .plink { color: #1d3557; }
   .place .n .plink:hover { color: var(--navy); }
   .tx-backdrop { position: fixed; inset: 0; background: rgba(47,42,38,.42); z-index: 70; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
   .tx-backdrop.open { opacity: 1; visibility: visible; transition: opacity .2s ease; }
@@ -200,6 +201,12 @@
   .tx-opt.uber small { color: #cfcfcf; }
   .tx-opt.didi { background: #ff7e33; color: #fff; border-color: #ff7e33; }
   .tx-opt.didi small { color: #fff3ea; }
+  .tx-opts { grid-template-columns: 1fr 1fr; }
+  .tx-nav-label { margin-top: 14px; font-size: 13.5px; font-weight: 700; color: #5b514a; }
+  .tx-navs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .tx-navs .tx-opt { min-height: 58px; }
+  .tx-opt.navi { border-color: #bfe3c8; background: #f3fbf5; }
+  .tx-opt.apple { border-color: #d6dbe1; background: #f7f8fa; }
   .tx-hint { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
   .tx-actions { display: flex; gap: 10px; margin-top: 14px; }
   .tx-actions button { flex: 1; border-radius: 12px; padding: 10px 12px; font-size: 15px; cursor: pointer; font-family: inherit; border: 1px solid var(--line); background: #fff; color: #5b514a; }
@@ -208,7 +215,9 @@
   #tx-toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #2f2a26; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 90; max-width: 90vw; text-align: center; }
   #tx-toast.show { opacity: .94; }
   body.tx-lock { overflow: hidden; }
-  @media print { .tx-modal, .tx-backdrop { display: none; } .plink { text-decoration: none; color: inherit; } }
+  .place .n .plink { color: #b8492c; border-bottom-color: var(--accent); }
+  .place .n .plink:hover { color: #8f3420; }
+  @media print { .tx-modal, .tx-backdrop { display: none; } .plink { border-bottom: none; color: inherit; font-weight: inherit; } }
 </style>
 </head>
 <body>
@@ -406,7 +415,11 @@
   <div class="tx-opts">
     <a class="tx-opt uber" id="tx-uber" href="#" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">🚕</span><span>Uber</span><small>从当前位置出发</small></a>
     <button class="tx-opt didi" id="tx-didi" type="button"><span class="ico" aria-hidden="true">🚖</span><span>滴滴</span><small>复制目的地并打开</small></button>
-    <a class="tx-opt navi" id="tx-navi" href="#"><span class="ico" aria-hidden="true">🧭</span><span>导航</span><small>Naver Map</small></a>
+  </div>
+  <div class="tx-nav-label">🧭 导航 · 从当前位置出发</div>
+  <div class="tx-navs">
+    <a class="tx-opt navi" id="tx-navi" href="#"><span>Naver 地图</span><small>开车路线</small></a>
+    <a class="tx-opt apple" id="tx-apple" href="#" target="_blank" rel="noopener"><span>苹果地图</span><small>开车路线</small></a>
   </div>
   <div class="tx-hint" id="tx-hint"></div>
   <div class="tx-actions">
@@ -424,6 +437,7 @@
   var uber = document.getElementById('tx-uber');
   var didi = document.getElementById('tx-didi');
   var navi = document.getElementById('tx-navi');
+  var apple = document.getElementById('tx-apple');
   var copyBtn = document.getElementById('tx-copy');
   var current = null, lastFocus = null, toastTimer = null;
   var PAGE_URL = 'https://aierklk.github.io/jeju-itinerary/';
@@ -469,6 +483,13 @@
     return 'https://map.naver.com/p/directions/-/' + p.lng + ',' + p.lat + ',' + enc(p.term || p.name) + ',,/-/car';
   }
 
+  function appleUrl(p) {
+    if (p.lat != null && p.lng != null) {
+      return 'https://maps.apple.com/?daddr=' + p.lat + ',' + p.lng + '&q=' + enc(p.term || p.name) + '&dirflg=d';
+    }
+    return 'https://maps.apple.com/?daddr=' + enc(p.copy) + '&dirflg=d';
+  }
+
   function fill(key) {
     var p = DATA[key]; if (!p) return false;
     current = p;
@@ -482,10 +503,12 @@
     navi.setAttribute('data-app', naverAppUrl(p));
     navi.setAttribute('data-web', naverWebUrl(p));
     navi.href = naverAppUrl(p);
+    apple.href = appleUrl(p);
     copyBtn.textContent = '复制地址'; copyBtn.classList.remove('done');
     var hints = [];
     if (p.lat == null) hints.push('这个地点没有确定的坐标，Uber 和导航会按名称／地址打开，请在 App 里确认目的地。');
     hints.push('点「滴滴」会先复制「' + p.copy + '」，再打开滴滴，粘贴到目的地搜索即可。');
+    hints.push('苹果地图在韩国可以开车导航，但不支持公交路线，准确性也不如 Naver。');
     document.getElementById('tx-hint').textContent = hints.join(' ');
     return true;
   }
