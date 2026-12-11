@@ -920,7 +920,15 @@
 
   krwIn.addEventListener('input', function () { formatTyping(krwIn); lastEdited = 'krw'; var k = parseNum(krwIn.value); cnyIn.value = k == null ? '' : fmt(k / rate(), 2); saveLast(); });
   cnyIn.addEventListener('input', function () { formatTyping(cnyIn); lastEdited = 'cny'; var c = parseNum(cnyIn.value); krwIn.value = c == null ? '' : fmt(c * rate(), c * rate() >= 100 ? 0 : 2); saveLast(); });
-  [krwIn, cnyIn].forEach(function (el) { el.addEventListener('focus', function () { setTimeout(function () { try { el.select(); } catch (e) {} }, 0); }); });
+  // 点进输入框时全选原有数字，直接输入即可替换（鼠标松开时也全选，避免点击把光标放到开头）
+  [krwIn, cnyIn].forEach(function (el) {
+    var fresh = false;
+    function sel() { try { el.select(); } catch (e) {} }
+    el.addEventListener('focus', function () { fresh = true; sel(); setTimeout(sel, 0); });
+    el.addEventListener('mouseup', function (ev) { if (fresh) { ev.preventDefault(); sel(); } });
+    el.addEventListener('pointerup', function () { if (fresh) setTimeout(function () { sel(); fresh = false; }, 0); else fresh = false; });
+    el.addEventListener('blur', function () { fresh = false; });
+  });
 
   document.getElementById('fx-swap').addEventListener('click', function () {
     // 交换两个框里的数字，并按新位置的币种重新换算
